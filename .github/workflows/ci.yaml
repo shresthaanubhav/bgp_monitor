@@ -1,0 +1,45 @@
+name: BGP Monitor CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Install Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Check Python syntax
+        run: python -m py_compile monitor.py
+
+      - name: Test BGP summary parsing
+        run: |
+          python - <<'EOF'
+          from monitor import parse_bgp_summary, check_bgp_neighbor_state
+
+          sample = """
+          BGP router identifier 1.1.1.1, local AS number 65001
+          Neighbor        V           AS MsgRcvd MsgSent   TblVer  InQ OutQ Up/Down  State/PfxRcd
+          10.0.0.2        4        65002       0       0        1    0    0 never    Idle
+          192.168.1.1     4        65003      52      52        5    0    0 00:15:30        4
+          """
+
+          neighbors = parse_bgp_summary(sample)
+          assert len(neighbors) == 2
+          assert check_bgp_neighbor_state(neighbors[0]) is not None
+          assert check_bgp_neighbor_state(neighbors[1]) is None
+          print("BGP summary parsing OK")
+          EOF

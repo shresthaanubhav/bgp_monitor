@@ -1,0 +1,28 @@
+devices:
+  - hostname: 10.0.0.1
+    username: admin
+    password: cisco123
+    secret: cisco123
+    device_type: cisco_ios
+    name: R1
+    bgp_neighbors:
+      - 192.168.122.2
+
+  - hostname: 192.168.122.2
+    username: admin
+    password: cisco123
+    secret: cisco123
+    device_type: cisco_ios
+    name: R2
+    bgp_neighbors:
+      - 10.0.0.1
+
+  - hostname: 10.0.0.10
+    username: admin
+    password: cisco123
+    secret: cisco123
+    device_type: cisco_ios
+    name: R3
+    bgp_neighbors:
+      - 10.0.0.1
+      - 192.168.122.2
